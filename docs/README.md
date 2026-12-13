@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/banner.svg" alt="3dms" width="100%" />
+</p>
+
 # 🧊 3D Management System (3DMS)
 
 <img src="../assets/logo.png" alt="3DMS Logo" width="200">

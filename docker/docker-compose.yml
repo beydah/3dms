@@ -1,5 +1,5 @@
 services:
-  # PHP Server (Laravel)
+  # Laravel 13 Modular API (PHP 8.4 FPM)
   server:
     build:
       context: .
@@ -10,43 +10,69 @@ services:
     container_name: 3dms-server
     restart: unless-stopped
     working_dir: /var/www
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      DB_CONNECTION: ${DB_CONNECTION:-mysql}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-3dms}
+      DB_USERNAME: ${DB_USERNAME:-3dms_user}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me_local}
+      REDIS_HOST: redis
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:3000}
     volumes:
       - ../apps/server:/var/www
-      - ./server/php.ini:/usr/local/etc/php/conf.d/custom.ini
+      - ./server/php.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     networks:
       - 3dms-network
 
-  # Next.js Client
+  # Next.js 16 Storefront & WebGL Studio
   client:
     build:
       context: .
       dockerfile: client/Dockerfile
     container_name: 3dms-client
     restart: unless-stopped
-    working_dir: /var/www
+    working_dir: /workspace/client
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost/api/v1}
+      NODE_ENV: development
     volumes:
-      - ../apps/client:/var/www
-      - /var/www/node_modules
+      - ../apps/client:/workspace/client
+      - ../apps/packages:/workspace/packages:ro
+      - 3dms-client-node-modules:/workspace/client/node_modules
+    depends_on:
+      - server
     networks:
       - 3dms-network
 
-  # Nginx Proxy
+  # Hardened Nginx Reverse Proxy
   nginx:
-    image: nginx:alpine
+    image: nginx:1.27-alpine
     container_name: 3dms-nginx
     restart: unless-stopped
     ports:
       - "${APP_PORT:-80}:80"
     volumes:
-      - ../apps/server:/var/www
-      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ../apps/server/public:/var/www/public:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
     depends_on:
       - server
       - client
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     networks:
       - 3dms-network
 
-  # MySQL Database
+  # MySQL 8.0 Database
   mysql:
     image: mysql:8.0
     container_name: 3dms-mysql
@@ -55,23 +81,33 @@ services:
       - "${DB_PORT:-3306}:3306"
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-3dms}
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-secret}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-change_me_root}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change_me_local}
       MYSQL_USER: ${DB_USERNAME:-3dms_user}
     volumes:
       - 3dms-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-change_me_root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - 3dms-network
 
-  # Redis Cache
+  # Redis Cache & Rate Limiter Store
   redis:
-    image: redis:alpine
+    image: redis:7-alpine
     container_name: 3dms-redis
     restart: unless-stopped
     ports:
       - "${REDIS_PORT:-6379}:6379"
     volumes:
       - 3dms-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - 3dms-network
 
@@ -83,4 +119,6 @@ volumes:
   3dms-mysql-data:
     driver: local
   3dms-redis-data:
+    driver: local
+  3dms-client-node-modules:
     driver: local

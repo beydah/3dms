@@ -1,85 +1,89 @@
-# 🛠️ Technology & Data Stack (3DMS)
+# Tech Stack & API Reference
 
-<img src="../assets/logo.png" alt="3DMS Logo" width="200">
+## Core Stack
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
-[![PHP Version](https://img.shields.io/badge/php-%3E%3D%208.2-8892bf.svg)](https://www.php.net/)
-[![Laravel Version](https://img.shields.io/badge/laravel-%3E%3D%2011.x-ff2d20.svg)](https://laravel.com/)
-[![Next.js Version](https://img.shields.io/badge/next.js-%3E%3D%2015.x-black.svg)](https://nextjs.org/)
+| Layer | Technology | Version / Notes |
+| --- | --- | --- |
+| **Backend API** | Laravel + PHP | Laravel 13 (`^13.0`), PHP 8.3+ / 8.4 / 8.5 |
+| **Frontend App** | Next.js + React + TypeScript | Next.js 16 (`^16.5.2`), React 19, strict TS |
+| **3D Engine** | Three.js WebGL | `three` (`^0.187.0`), `OrbitControls`, `STLLoader`, `GLTFLoader` |
+| **Styling** | Tailwind CSS v4 | Obsidian `#09090b` dark canvas, Inter + JetBrains Mono |
+| **State & Validation** | Zustand 5 + Zod 4 | Client cart/session stores + schema validation |
+| **Database** | SQLite / MySQL 8.0 | Zero-setup SQLite local default, MySQL 8 in Docker |
+| **Cache / Proxy** | Redis 7 + Nginx 1.27 | Rate limiting + hardened reverse proxy (`64M` uploads) |
+| **Testing** | PHPUnit 12 + Node Test Runner | Laravel Feature/Security tests + Client unit tests |
 
-> **The technical engine powering 3DMS.** This document provides a deep dive into our stack, database schema, and API standards.
+## REST API Reference (`/api/v1`)
 
----
+### Public Endpoints
 
-## 🚀 1. Technology Stack
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/health` | Database + private storage liveness probe |
+| `GET` | `/api/v1/models` | Filterable 3D model catalog (`category`, `format`, `featured`, `search`, `per_page`) |
+| `GET` | `/api/v1/models/{slugOrId}` | Single 3D model detail by slug or numeric ID |
+| `GET` | `/api/v1/filaments` | Active filament spools & pricing (`material`, `include_inactive`) |
+| `POST` | `/api/v1/quotes` | Submit custom 3D print quote (JSON or `multipart/form-data` with `.stl`/`.glb`/`.3mf`) |
+| `POST` | `/api/v1/auth/register` | Register a `customer` account and issue Bearer token |
+| `POST` | `/api/v1/auth/login` | Authenticate credentials and issue Bearer token |
+| `GET` | `/api/v1/downloads/{model}/stream` | Stream private 3D asset (protected by Laravel `signed` middleware) |
 
-3DMS utilizes a modern **Modular Monolith** architecture for the server and a **Hybrid Rendering** client to ensure peak performance and maintainability.
+### Authenticated Customer Endpoints (`Authorization: Bearer <token>`)
 
-### 🧠 Server (Laravel)
-*   **Role:** Core API, Business Logic, Auth, Order Lifecycle.
-*   **Methodology:** API-first development.
-*   **Key Features:** Laravel Events, Policies, and Native Notifications.
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/auth/me` | Current authenticated user profile |
+| `POST` | `/api/v1/auth/logout` | Revoke active API token immediately |
+| `GET` | `/api/v1/orders` | List caller's orders (or all orders for `staff`/`admin`) |
+| `POST` | `/api/v1/orders` | Place physical print or digital license order (atomic stock lock) |
+| `GET` | `/api/v1/orders/{order}` | View single order details & immutable snapshots |
+| `GET` | `/api/v1/quotes` | List caller's custom quotes (or all quotes for `staff`/`admin`) |
+| `POST` | `/api/v1/models/{model}/download-url` | Generate 15-minute HMAC temporary signed download URL |
 
-### ⚡ Client (Next.js)
-*   **Role:** Admin Panel, Customer Dashboard, Public Catalog.
-*   **Rendering:** ISR for Catalog (SEO), CSR for Dashboards (Speed).
-*   **UI System:** Tailwind CSS + shadcn/ui.
+### Operations & Admin Endpoints (`role:admin,staff` / `role:admin`)
 
-### 🗄️ Database & Cache
-*   **MySQL:** Primary relational storage for users, orders, and metadata.
-*   **Redis:** High-speed cache, job queue management, and real-time events.
+| Method | Path | Role | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/admin/metrics` | `admin`, `staff` | Revenue, active prints, low-stock count, funnel breakdown |
+| `PATCH` | `/api/v1/orders/{order}/status` | `admin`, `staff` | Advance production stage with audit trail note |
+| `PATCH` | `/api/v1/filaments/{filament}/stock` | `admin`, `staff` | Adjust spool stock grams (`delta_grams`) |
+| `PATCH` | `/api/v1/quotes/{quote}/review` | `admin`, `staff` | Approve/reject custom quote & override price/notes |
+| `POST` | `/api/v1/models` | `admin` | Create new 3D catalog model |
+| `PATCH` | `/api/v1/models/{model}` | `admin` | Update 3D catalog model metadata |
+| `DELETE` | `/api/v1/models/{model}` | `admin` | Delete 3D model and clean up private asset |
+| `POST` | `/api/v1/models/{model}/asset` | `admin` | Attach magic-byte verified `.stl`/`.3mf`/`.glb` file |
+| `POST` | `/api/v1/filaments` | `admin` | Add new filament spool to catalog |
 
----
+## Environment Variables
 
-## 🧱 2. Data Architecture
+### Backend (`apps/server/.env`)
 
-Our database is designed for **Commercial Integrity**—ensuring that historical orders remain accurate even as products evolve.
+```ini
+APP_NAME="3DMS Studio API"
+APP_URL=http://localhost:8000
+DB_CONNECTION=sqlite
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+SIGNED_DOWNLOAD_TTL_MINUTES=15
+MAX_3D_UPLOAD_KB=51200
+```
 
-### 🗄️ Core Tables (15)
-- **Identity:** `users`, `roles`, `companies`.
-- **Product:** `categories`, `catalogs`, `products`, `product_variants`, `models`.
-- **Commerce:** `orders`, `order_items`, `order_files`, `order_notes`.
-- **Resources:** `filaments`, `files` (polymorphic).
+### Frontend (`apps/client/.env.local`)
 
-### 🧠 Strategic Data Decisions
-*   **JSON Fields:** Used for `product_variants.attributes` and `models.metadata` for schema flexibility.
-*   **Snapshots:** `orders.price_snapshot` and `order_items.snapshot` preserve historical data.
-*   **Polymorphism:** A central `files` table handles models, images, and documents using Laravel Morph relations.
+```ini
+NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+```
 
----
+## Verification & Quality Commands
 
-## 🔐 3. API Standards & Endpoints
+```bash
+# Laravel 13 Feature & Security Tests
+cd apps/server
+php artisan test
 
-All communication between the client and server is handled via a secure REST API.
-
-*   **Auth:** JWT (Bearer Token)
-*   **Base URL:** `/api/v1`
-*   **Format:** JSON Requests/Responses.
-
-### 🔑 Critical Endpoints
-| Area | Method | Endpoint | Description |
-| :--- | :--- | :--- | :--- |
-| **Auth** | POST | `/auth/login` | System access. |
-| **Orders** | POST | `/orders` | Place a customer order. |
-| **Management** | PATCH | `/orders/{id}/status` | Update order lifecycle. |
-| **Catalog** | GET | `/products` | Public SEO catalog. |
-| **Files** | POST | `/files/upload` | Polymorphic file handler. |
-
----
-
-## ⚙️ Performance & Scaling
-
-1.  **Cache:** Optimized Redis caching for high-traffic endpoints (`/products`).
-2.  **Queues:** Heavy lifting (Image optimization, Mail, 3D Thumbnails) are pushed to Redis jobs.
-3.  **Optimization:** Composite indexing for files and orders, pagination for all list views.
-
----
-
----
-
-<p align="center">
-  <a href="./README.md">← Back: Home</a> | 
-  <a href="./ARCHITECH.md">Next: System Architecture →</a>
-</p>
-
-<p align="center">See <a href="./ARCHITECH.md">Architecture Guide</a> for system structure details.</p>
+# Next.js 16 Client Unit Tests, Lint, Typecheck & Production Build
+cd apps/client
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```

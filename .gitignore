@@ -29,6 +29,9 @@ out/
 /apps/server/public/storage
 /apps/server/public/hot
 /apps/server/storage/*.key
+/apps/server/storage/app/private/models/
+/apps/server/storage/app/private/quotes/
+/apps/server/database/*.sqlite
 /apps/server/.phpunit.result.cache
 
 

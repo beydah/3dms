@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="3DMS Isometric 3D Mark">
+  <defs>
+    <linearGradient id="dms-top" x1="12" y1="8" x2="52" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="55%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="dms-left" x1="10" y1="20" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="100%" stop-color="#164e63"/>
+    </linearGradient>
+    <linearGradient id="dms-right" x1="32" y1="24" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#111115"/>
+    </linearGradient>
+    <linearGradient id="dms-mid-left" x1="10" y1="30" x2="32" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </linearGradient>
+    <linearGradient id="dms-rim" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer subtle obsidian badge plate -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
+
+  <!-- Bottom extruded print layer (base structural foundation) -->
+  <g id="layer-base">
+    <path d="M12 40.5 L32 52 L32 45.5 L12 34 Z" fill="url(#dms-left)" opacity="0.88"/>
+    <path d="M52 40.5 L32 52 L32 45.5 L52 34 Z" fill="url(#dms-right)" stroke="#27272a" stroke-width="0.75"/>
+  </g>
+
+  <!-- Middle extruded layer (active cyan print pass with precision Z-slice gap) -->
+  <g id="layer-mid">
+    <path d="M12 30.8 L32 42.3 L32 36.2 L12 24.7 Z" fill="url(#dms-mid-left)"/>
+    <path d="M52 30.8 L32 42.3 L32 36.2 L52 24.7 Z" fill="#18181b" stroke="#06b6d4" stroke-opacity="0.45" stroke-width="0.8"/>
+  </g>
+
+  <!-- Top floating isometric prism cap (catches studio key light) -->
+  <g id="layer-top">
+    <path d="M32 10 L52 21.5 L32 33 L12 21.5 Z" fill="url(#dms-top)"/>
+    <!-- Inner recessed CAD aperture showing depth -->
+    <path d="M32 15.8 L41.8 21.5 L32 27.2 L22.2 21.5 Z" fill="#09090b" fill-opacity="0.78"/>
+    <!-- Inner floating calibration core diamond -->
+    <path d="M32 18.6 L36.8 21.5 L32 24.4 L27.2 21.5 Z" fill="#67e8f9"/>
+  </g>
+
+  <!-- Precision isometric wireframe rim & Z-axis spine highlight -->
+  <g id="wireframe-accent" stroke="url(#dms-rim)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 10 L52 21.5 L52 40.5 L32 52 L12 40.5 L12 21.5 Z" fill="none"/>
+    <line x1="32" y1="33" x2="32" y2="52" stroke="#67e8f9" stroke-opacity="0.65"/>
+  </g>
+</svg>

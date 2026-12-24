@@ -1,16 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="3dms: Modular 3D model storefront &amp; manufacturing lifecycle.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="3DMS: Modular 3D model storefront &amp; manufacturing lifecycle.">
+  <defs>
+    <linearGradient id="b-top" x1="12" y1="8" x2="52" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="55%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="b-left" x1="10" y1="20" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="100%" stop-color="#164e63"/>
+    </linearGradient>
+    <linearGradient id="b-mid" x1="10" y1="30" x2="32" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </linearGradient>
+    <linearGradient id="b-rim" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+
   <rect width="1280" height="380" rx="16" fill="#09090b" stroke="#232329" stroke-width="1.5"/>
 
-  <!-- Left Matte Editorial Identity -->
-  <g transform="translate(72, 76)">
+  <!-- Left Matte Editorial Identity with Isometric 3D Mark -->
+  <g transform="translate(72, 68)">
     <rect x="0" y="0" width="356" height="28" rx="6" fill="#131317" stroke="#27272a"/>
     <circle cx="15" cy="14" r="3.5" fill="#06b6d4"/>
     <text x="28" y="18" fill="#a1a1aa" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.8">3D MANUFACTURING · LARAVEL 13 + NEXT.JS 16</text>
 
-    <text x="0" y="102" fill="#fafafa" font-family="Inter, Geist, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="62" font-weight="750" letter-spacing="-2.0">3dms</text>
-    <text x="2" y="148" fill="#a1a1aa" font-family="Inter, Geist, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="19.5" font-weight="500">Modular 3D model storefront &amp; manufacturing lifecycle.</text>
+    <!-- Bespoke Isometric 3DMS Logo Mark -->
+    <g transform="translate(0, 48) scale(1.18)">
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#131317" stroke="#27272a" stroke-width="1.4"/>
+      <path d="M12 40.5 L32 52 L32 45.5 L12 34 Z" fill="url(#b-left)" opacity="0.88"/>
+      <path d="M52 40.5 L32 52 L32 45.5 L52 34 Z" fill="#18181b" stroke="#27272a" stroke-width="0.75"/>
+      <path d="M12 30.8 L32 42.3 L32 36.2 L12 24.7 Z" fill="url(#b-mid)"/>
+      <path d="M52 30.8 L32 42.3 L32 36.2 L52 24.7 Z" fill="#18181b" stroke="#06b6d4" stroke-opacity="0.45" stroke-width="0.8"/>
+      <path d="M32 10 L52 21.5 L32 33 L12 21.5 Z" fill="url(#b-top)"/>
+      <path d="M32 15.8 L41.8 21.5 L32 27.2 L22.2 21.5 Z" fill="#09090b" fill-opacity="0.78"/>
+      <path d="M32 18.6 L36.8 21.5 L32 24.4 L27.2 21.5 Z" fill="#67e8f9"/>
+      <path d="M32 10 L52 21.5 L52 40.5 L32 52 L12 40.5 L12 21.5 Z" fill="none" stroke="url(#b-rim)" stroke-width="1.15" stroke-linejoin="round"/>
+      <line x1="32" y1="33" x2="32" y2="52" stroke="#67e8f9" stroke-opacity="0.65" stroke-width="1.15"/>
+    </g>
 
-    <g transform="translate(2, 182)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="500">
+    <text x="92" y="106" fill="#fafafa" font-family="Inter, Geist, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="60" font-weight="750" letter-spacing="-2.2">3dms</text>
+    <text x="2" y="158" fill="#a1a1aa" font-family="Inter, Geist, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="19" font-weight="500">Modular 3D model storefront &amp; manufacturing lifecycle.</text>
+
+    <g transform="translate(2, 192)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="500">
       <rect x="0" y="0" width="113" height="30" rx="6" fill="#131317" stroke="#27272a"/>
       <text x="56.5" y="19.5" text-anchor="middle" fill="#d4d4d8">Laravel 13</text>
       <rect x="123" y="0" width="113" height="30" rx="6" fill="#131317" stroke="#27272a"/>

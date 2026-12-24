@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Box, Layers, ShieldCheck, ShoppingBag, UploadCloud, User } from "lucide-react";
+import { Box, ShieldCheck, ShoppingBag, UploadCloud, User } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCartStore } from "@/store/useCartStore";
 import { cn } from "@/lib/utils";
@@ -27,9 +28,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090b]/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/15 text-cyan-300">
-            <Layers className="h-5 w-5" />
-          </div>
+          <BrandLogo className="h-9 w-9 shrink-0" />
           <div className="flex flex-col leading-none">
             <span className="text-sm font-semibold tracking-tight text-zinc-50">
               3DMS Studio

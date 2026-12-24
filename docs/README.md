@@ -24,6 +24,12 @@
 - **Admin Operations Center (`/admin`)** — Real-time telemetry KPIs, 1-click order stage progression, 3D catalog CRUD, filament spool restock/low-stock alerts, and custom quote approval queue.
 - **Zero-Setup Demo Mode** — Runs connected to the live Laravel API or standalone with built-in demo data for instant evaluation.
 
+## Live Product Preview
+
+<div align="center">
+  <img src="./assets/demo.gif" alt="3DMS Interactive WebGL 3D Storefront, Quoting & Operations Demo" width="100%" />
+</div>
+
 ## Architecture
 
 <div align="center">
